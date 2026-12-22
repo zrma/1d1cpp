@@ -21,8 +21,10 @@ cmake --build "$BUILD_DIR" --target Google_Tests_run --parallel
 ctest --test-dir "$BUILD_DIR" --output-on-failure
 
 if command -v valgrind >/dev/null 2>&1; then
-    valgrind --leak-check=full --show-leak-kinds=all --leak-resolution=med \
-        --track-origins=yes --vgdb=no "$BUILD_DIR/test/Google_Tests_run"
+    exec ./scripts/valgrind.sh "$BUILD_DIR/test/Google_Tests_run"
+elif [ "${REQUIRE_VALGRIND:-OFF}" = ON ]; then
+    echo "valgrind is required but not installed" >&2
+    exit 1
 else
     echo "valgrind not found; skipping leak check"
 fi
